@@ -1,0 +1,45 @@
+\section{System Model and Problem Formulation}
+\label{sec:model}
+
+\subsection{Pipelined split inference}
+\label{sec:latency}
+An LLM with $L$ transformer layers serves $N$ devices through one cloud server. The prompt of device $i$ is processed in $n_i$ chunks of $m$ tokens each. The device computes the first $s_i\in\{0,\dots,L\}$ layers. This number is the \emph{split point}. The cloud computes the remaining layers and the final output layer. For every chunk, the device sends the output of layer $s_i$ to the cloud. This output has $D=2md$ bytes at every split point, with two bytes per value. Here $d$ is the hidden size, the width of the layer outputs. If $s_i=L$, the device computes the whole model and sends nothing. Let $E_i(s)$ and $C_i(s)$ be the times that the device and the cloud need for one chunk at split point $s$ (measured in Sec.~\ref{sec:setup}). Let $b_i$ be the upload bandwidth of device $i$. Uploading one chunk then takes $D/b_i$, so the cloud stage of a chunk takes $X_i=C_i(s_i)+D/b_i$. The first chunk passes through the device and then through the cloud, one after the other. Every further chunk only adds one \emph{period}. This is the time of the slower of the two stages, $P_i=\max\{E_i(s_i),X_i\}$ (Fig.~\ref{fig:measurement}b). The latency is
+\begin{equation}
+\label{eq:latency}
+T_i(s_i,b_i)=E_i(s_i)+X_i+(n_i-1)P_i,\qquad s_i<L,
+\end{equation}
+and $T_i(L)=n_iE_i(L)$ when the whole model runs on the device. Without pipelining, the same split takes $n_i(E_i+X_i)$. Pipelining can thus halve the latency when the two stages take equally long. For the analysis we approximate the measured times by linear functions, $E(s)=es+\varepsilon$ and $C(s)=c(L-s)+\gamma$. They reproduce the measured time of the first $s$ layers within $0.6\%$ (device) and $2.6\%$ (cloud).
+
+\subsection{Optimisation problem}
+\label{sec:problem}
+Each device has a weight $w_i$, its priority or arrival rate. The total upload bandwidth is $B$. The cloud may spend at most a fraction $\rho$ of its time on these devices. The weighted latency that we minimise is
+\begin{equation}
+\min_{s,\,b}\;\sum_{i=1}^N w_iT_i(s_i,b_i)
+\;\;\text{s.t.}\;\;
+\sum_i b_i\le B,\quad
+\sum_i \frac{C_i(s_i)}{P_i}\le\rho,\quad
+s_i\in\{0,\dots,L\},\;\; b_i\ge 0 .
+\tag{P}
+\label{eq:problem}
+\end{equation}
+The second constraint limits the load of the cloud. While request $i$ is running, it occupies the cloud for $C_i(s_i)$ seconds in every period of $P_i$ seconds. A request with a single chunk has no period. For it, $C_i(s_i)/(E_i+X_i)$ is used instead. Problem~(P) is a mixed-integer program, because the split points are integers. For a fixed vector $s$, however, only the bandwidth remains to be optimised. This part is easier to solve in terms of the upload times $u_i=D_i/b_i$. In these variables it becomes
+\begin{equation}
+\begin{aligned}
+\min_{u,\,p}\;&\sum_iw_i\big(E_i+C_i+u_i+(n_i-1)p_i\big)\\
+\text{s.t.}\;&p_i\ge E_i,\quad p_i\ge C_i+u_i\quad(n_i\ge2),\\
+&\sum_i\frac{D_i}{u_i}\le B,\qquad
+\sum_{n_i\ge2}\frac{C_i}{p_i}+\sum_{n_i=1}\frac{C_i}{E_i+C_i+u_i}\le\rho.
+\end{aligned}
+\tag{$P_s$}
+\label{eq:subproblem}
+\end{equation}
+Here $p_i$ is the period. For fixed $s$, ($P_s$) is convex, since every term is affine or convex in $(u_i,p_i)$.
+
+\paragraph{Online variant.}
+In Sec.~\ref{sec:online-exp} the upload capacity $B_t$ changes from one second to the next. Moving one layer between the device and the cloud costs $\kappa$ seconds. The split points therefore form a sequence $s_1,\dots,s_T$. Let $\mathcal{L}_t(s_t;B_t)$ be the optimal value of ($P_s$) for capacity $B_t$ and split vector $s_t$, without the cloud limit. Then the problem is
+\begin{equation}
+\min_{\{s_t\}}\sum_{t=1}^{T}\big[\mathcal{L}_t(s_t;B_t)+\kappa\norm{s_t-s_{t-1}}_1\big].
+\tag{O}
+\label{eq:online}
+\end{equation}
+The bandwidth shares are re-optimised in every second, and $\norm{\cdot}_1$ counts the layers moved. Only the split points carry over.

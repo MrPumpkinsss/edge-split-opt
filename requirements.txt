@@ -1,0 +1,10 @@
+# Core requirements (Python 3.11+; the report was produced with Python 3.13,
+# numpy 2.3.5, scipy 1.17.1, pandas 3.0.2, matplotlib 3.10.8).
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+matplotlib>=3.9
+
+# Only for the latency measurement (measure/); not needed by the solvers or the experiments.
+# torch>=2.4
+# transformers>=4.46

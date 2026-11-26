@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+
+# scratch space (figure previews, one-off patches)
+_scratch/
+
+# LaTeX build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+
+# raw public data are downloaded by the user (see README)
+data/ucc_5g/
+data/azure_llm_trace/
+data/neurips2025_styles/
+
+# experiment logs (the *.json results are kept)
+results/*_log.txt
+
+# files handed in on Canvas (copies of the report and of the code)
+submission/

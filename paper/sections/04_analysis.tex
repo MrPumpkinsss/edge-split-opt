@@ -1,0 +1,51 @@
+\section{Structure of the Problem}
+\label{sec:analysis}
+
+\subsection{When does a split help?}
+\label{sec:split}
+\begin{proposition}[Best split point for one device]
+\label{prop:split}
+Under the linear model and with a fixed bandwidth, the latency~\eqref{eq:latency} of a split $s\in[0,L)$ is $T(s)=\max\{nE+X,\,E+nX\}$. $T$ is convex and piecewise linear in $s$. Its two pieces have slopes $ne-c$ and $e-nc$. On the first, the device is the slower stage. On the second, the cloud stage is. Hence
+\[
+s\opt=\begin{cases}
+0 & \text{if } e\ge nc,\\
+L-1 & \text{if } e\le c/n,\\
+E(s)=X(s) & \text{otherwise, at the balance point } s_{\mathrm{bal}}=\frac{cL+\gamma+D/b-\varepsilon}{e+c},
+\end{cases}
+\]
+and $s\opt$ is then compared with the whole model on the device ($s=L$).
+\end{proposition}
+\emph{Proof.} $E$ and $X$ are linear in $s$, so $T$ is the maximum of two linear functions. Their slopes are $ne-c$ and $e-nc$. $T$ is smallest at $s=0$ if both slopes are non-negative. It is smallest at $s=L-1$ if both are non-positive. Otherwise it is smallest where the two lines cross, $E=X$. \hfill$\square$
+
+For a device that is slower than the cloud on one layer ($e>c$), only the first and the third case can occur.
+\begin{corollary}[A split helps only if $e<nc$]
+\label{cor:threshold}
+For $e>c$ and $X(0)>E(0)$, some split $0<s<L$ is better than offloading everything if and only if the device computes one layer faster than the cloud computes the $n$ chunks of that layer ($e<nc$).
+\end{corollary}
+\emph{Proof.} Move one layer from the cloud to the device. The first chunk arrives $e$ seconds later. All $n$ chunks, however, spend $c$ seconds less in the cloud. The upload is unchanged, since every layer sends the same amount. For $c<e<nc$, the cloud stage is the slower one up to the balance point, since $X(0)>E(0)$. There $T=E+nX=\varepsilon+n(cL+\gamma+D/b)+(e-nc)s$ decreases in $s$. If $e\ge nc$ instead, Proposition~\ref{prop:split} gives $s\opt=0$. \hfill$\square$
+
+\subsection{Bandwidth allocation for fixed split points}
+\begin{proposition}[Optimal bandwidth shares without a cloud limit]
+\label{prop:alloc}
+Fix the split points and drop the cloud limit. $T_i(b)$ is convex and decreasing in $b$. It has a kink (a change of slope) at $b_i^{\mathrm{bal}}=D/(E_i-C_i)$, provided $E_i>C_i$. This is the bandwidth at which the two stages take equally long. One more unit of bandwidth reduces the latency by $w_in_iD/b^2$ while the cloud stage is the slower one. Once the device is the slower stage, it reduces the latency by $w_iD/b^2$. At the optimum there is a number $\lambda>0$ with $\sum_ib_i(\lambda)=B$ and
+\[
+\begin{aligned}
+b_i(\lambda)&=\textstyle\sqrt{w_in_iD/\lambda} && \text{if }\lambda\ge w_in_iD/b_{\mathrm{bal}}^2,\\
+&=b_i^{\mathrm{bal}} && \text{if } w_iD/b_{\mathrm{bal}}^2\le\lambda\le w_in_iD/b_{\mathrm{bal}}^2,\\
+&=\textstyle\sqrt{w_iD/\lambda} && \text{if }\lambda\le w_iD/b_{\mathrm{bal}}^2,
+\end{aligned}
+\]
+so among the devices whose cloud stage is the slower one, $b_i\propto\sqrt{w_in_iD}$. This is a square-root rule.
+\end{proposition}
+\emph{Proof.} Every $T_i$ decreases in $b$, so the budget is used up. The KKT conditions then give a $\lambda>0$ with $\sum_ib_i=B$ and $0\in w_i\partial T_i(b_i)+\lambda$. Solving $w_in_iD/b^2=\lambda$ left of the kink and $w_iD/b^2=\lambda$ right of it gives the first and the third line. In between, $\lambda$ lies in the set of subgradients at the kink. Each $b_i(\lambda)$ is continuous and non-increasing, so exactly one $\lambda$ meets the budget. \hfill$\square$
+Bisection on $\log\lambda$ therefore solves the allocation without an optimisation solver.
+
+\subsection{What is convex}
+\begin{proposition}[Convexity and duality]
+\label{prop:convex}
+(i) For fixed split points, ($P_s$) is convex. When the instance has some slack, Slater's condition holds as well. Strong duality then holds, and the KKT conditions are necessary and sufficient.
+(ii) Without a cloud limit, the relaxation of (P) with $s_i\in[0,L)$ is convex under the linear model.
+(iii) With a cloud limit, that relaxation is \emph{not} convex. The reason is that the cloud share $C(s)/p$ is not convex in $(s,p)$ jointly, only in $p$.
+\end{proposition}
+\noindent\emph{Proof.} (i) In ($P_s$) every term is affine or convex. Large enough $u_i,p_i$ are strictly feasible~\citep[Sec.~5.3.2]{boyd2004convex}. So Slater's condition holds whenever the instance has some slack. (ii) The objective and the period constraints are linear in $(s,u,p)$. (iii) For $r=C(s)/p$, the $(s,p)$ block of the Hessian has determinant $-(c/p^2)^2<0$. So $r$ is not convex.
+Part (iii) is easy to overlook. The term $C(s)/p$ looks like a perspective function but is not one. We therefore keep the split points integers. Convex optimisation is used only in three places. These are ($P_s$), the continuous relaxation without a cloud limit and the Lagrangian lower bounds, which do not need convexity in $s$. \hfill$\square$

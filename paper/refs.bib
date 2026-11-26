@@ -1,0 +1,290 @@
+% References of the COMP 6704 individual report.
+%
+% Keys follow the "author-year-keyword" convention.  Every entry carries the data of the authoritative record
+% named in the comment line above it: "export" is the verbatim BibTeX of the publisher or proceedings page (IEEE
+% Xplore, USENIX, NeurIPS, PMLR, JMLR, arXiv); "Crossref" is the metadata the publisher deposited with Crossref
+% (doi.org), checked field by field.  Only the formatting is normalised here (field order, name spelling,
+% en-dashes in page ranges); acronyms and proper names in titles are brace-protected because the bibliography
+% style puts paper titles in sentence case.  Comments must stay outside the entries: BibTeX has no inline comments.
+
+% ---------------------------------------------------------------------------------------------- split and collaborative inference
+% Crossref 10.1145/3037697.3037698 (ACM)
+@inproceedings{kang2017neurosurgeon,
+  author    = {Kang, Yiping and Hauswald, Johann and Gao, Cao and Rovinski, Austin and Mudge, Trevor and Mars, Jason and Tang, Lingjia},
+  title     = {{Neurosurgeon}: Collaborative Intelligence Between the Cloud and Mobile Edge},
+  booktitle = {Proceedings of the Twenty-Second International Conference on Architectural Support for Programming Languages and Operating Systems},
+  pages     = {615--629},
+  year      = {2017},
+  doi       = {10.1145/3037697.3037698}
+}
+
+% IEEE Xplore export, 10.1109/JIOT.2024.3524255
+@article{zhang2025edgeshard,
+  author  = {Zhang, Mingjin and Shen, Xiaoming and Cao, Jiannong and Cui, Zeyang and Jiang, Shan},
+  title   = {{EdgeShard}: Efficient {LLM} Inference via Collaborative Edge Computing},
+  journal = {IEEE Internet of Things Journal},
+  volume  = {12},
+  number  = {10},
+  pages   = {13119--13131},
+  year    = {2025},
+  doi     = {10.1109/JIOT.2024.3524255}
+}
+
+% IEEE Xplore export, 10.1109/INFOCOM.2019.8737614
+@inproceedings{hu2019surgery,
+  author    = {Hu, Chuang and Bao, Wei and Wang, Dan and Liu, Fengming},
+  title     = {Dynamic Adaptive {DNN} Surgery for Inference Acceleration on the Edge},
+  booktitle = {IEEE INFOCOM 2019 - IEEE Conference on Computer Communications},
+  pages     = {1423--1431},
+  year      = {2019},
+  doi       = {10.1109/INFOCOM.2019.8737614}
+}
+
+% Crossref 10.1145/3372224.3419194 (ACM)
+@inproceedings{laskaridis2020spinn,
+  author    = {Laskaridis, Stefanos and Venieris, Stylianos I. and Almeida, Mario and Leontiadis, Ilias and Lane, Nicholas D.},
+  title     = {{SPINN}: Synergistic Progressive Inference of Neural Networks over Device and Cloud},
+  booktitle = {Proceedings of the 26th Annual International Conference on Mobile Computing and Networking},
+  pages     = {1--15},
+  year      = {2020},
+  doi       = {10.1145/3372224.3419194}
+}
+
+% IEEE Xplore export, 10.1109/DSD57027.2022.00048
+@inproceedings{hu2022pipeedge,
+  author    = {Hu, Yang and Imes, Connor and Zhao, Xuanang and Kundu, Souvik and Beerel, Peter A. and Crago, Stephen P. and Walters, John Paul},
+  title     = {{PipeEdge}: Pipeline Parallelism for Large-Scale Model Inference on Heterogeneous Edge Devices},
+  booktitle = {2022 25th Euromicro Conference on Digital System Design ({DSD})},
+  pages     = {298--307},
+  year      = {2022},
+  doi       = {10.1109/DSD57027.2022.00048}
+}
+
+% IEEE Xplore export, 10.1109/INFOCOM52122.2024.10621342
+@inproceedings{ye2024galaxy,
+  author    = {Ye, Shengyuan and Du, Jiangsu and Zeng, Liekang and Ou, Wenzhong and Chu, Xiaowen and Lu, Yutong and Chen, Xu},
+  title     = {Galaxy: A Resource-Efficient Collaborative Edge {AI} System for In-situ Transformer Inference},
+  booktitle = {IEEE INFOCOM 2024 - IEEE Conference on Computer Communications},
+  pages     = {1001--1010},
+  year      = {2024},
+  doi       = {10.1109/INFOCOM52122.2024.10621342}
+}
+
+% ---------------------------------------------------------------------------------------------- LLM serving, model, traces
+% USENIX export (biblio entry 298679)
+@inproceedings{agrawal2024sarathi,
+  author    = {Agrawal, Amey and Kedia, Nitin and Panwar, Ashish and Mohan, Jayashree and Kwatra, Nipun and Gulavani, Bhargav and Tumanov, Alexey and Ramjee, Ramachandran},
+  title     = {Taming {Throughput-Latency} Tradeoff in {LLM} Inference with {Sarathi-Serve}},
+  booktitle = {18th {USENIX} Symposium on Operating Systems Design and Implementation ({OSDI} 24)},
+  pages     = {117--134},
+  publisher = {{USENIX} Association},
+  year      = {2024}
+}
+
+% IEEE Xplore export, 10.1109/ISCA59077.2024.00019
+@inproceedings{patel2024splitwise,
+  author    = {Patel, Pratyush and Choukse, Esha and Zhang, Chaojie and Shah, Aashaka and Goiri, {\'I}{\'n}igo and Maleki, Saeed and Bianchini, Ricardo},
+  title     = {Splitwise: Efficient Generative {LLM} Inference Using Phase Splitting},
+  booktitle = {2024 {ACM/IEEE} 51st Annual International Symposium on Computer Architecture ({ISCA})},
+  pages     = {118--132},
+  year      = {2024},
+  doi       = {10.1109/ISCA59077.2024.00019}
+}
+
+% arXiv export 2412.15115; the report names "Qwen Team" as its author
+@misc{qwen2024qwen25,
+  author        = {{Qwen Team}},
+  title         = {{Qwen2.5} Technical Report},
+  howpublished  = {arXiv preprint arXiv:2412.15115},
+  year          = {2024},
+  eprint        = {2412.15115},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  doi           = {10.48550/arXiv.2412.15115}
+}
+
+% official repository of the dataset
+@misc{azure2023traces,
+  author       = {{Microsoft Azure}},
+  title        = {Azure Public Dataset: {LLM} Inference Traces},
+  howpublished = {\url{https://github.com/Azure/AzurePublicDataset}},
+  year         = {2023},
+  note         = {Collected in November 2023; accessed November 23, 2026}
+}
+
+% Crossref 10.1145/3339825.3394938 (ACM)
+@inproceedings{raca2020beyond,
+  author    = {Raca, Darijo and Leahy, Dylan and Sreenan, Cormac J. and Quinlan, Jason J.},
+  title     = {Beyond Throughput, the Next Generation: A {5G} Dataset with Channel and Context Metrics},
+  booktitle = {Proceedings of the 11th {ACM} Multimedia Systems Conference},
+  pages     = {303--308},
+  year      = {2020},
+  doi       = {10.1145/3339825.3394938}
+}
+
+% official repository of the dataset
+@misc{ucc2020dataset,
+  author       = {{University College Cork, Mobile \& Internet Systems Laboratory}},
+  title        = {5G Production Network Dataset},
+  howpublished = {\url{https://github.com/uccmisl/5Gdataset}},
+  year         = {2020},
+  note         = {Download and streaming sessions; accessed November 23, 2026}
+}
+
+% ---------------------------------------------------------------------------------------------- optimisation: books and monographs
+% Crossref 10.1017/CBO9780511804441 (Cambridge University Press)
+@book{boyd2004convex,
+  author    = {Boyd, Stephen and Vandenberghe, Lieven},
+  title     = {Convex Optimization},
+  publisher = {Cambridge University Press},
+  year      = {2004},
+  doi       = {10.1017/CBO9780511804441}
+}
+
+% Crossref 10.1007/978-0-387-40065-5 (Springer)
+@book{nocedal2006numerical,
+  author    = {Nocedal, Jorge and Wright, Stephen J.},
+  title     = {Numerical Optimization},
+  edition   = {2nd},
+  publisher = {Springer},
+  year      = {2006},
+  doi       = {10.1007/978-0-387-40065-5}
+}
+
+% Crossref 10.1002/9781119606475 (Wiley)
+@book{wolsey2020integer,
+  author    = {Wolsey, Laurence A.},
+  title     = {Integer Programming},
+  edition   = {2nd},
+  publisher = {Wiley},
+  year      = {2020},
+  doi       = {10.1002/9781119606475}
+}
+
+% ---------------------------------------------------------------------------------------------- first-order methods
+% Crossref 10.1016/0041-5553(64)90137-5 (Elsevier)
+@article{polyak1964some,
+  author  = {Polyak, Boris T.},
+  title   = {Some Methods of Speeding up the Convergence of Iteration Methods},
+  journal = {USSR Computational Mathematics and Mathematical Physics},
+  volume  = {4},
+  number  = {5},
+  pages   = {1--17},
+  year    = {1964},
+  doi     = {10.1016/0041-5553(64)90137-5}
+}
+
+% PMLR export (v28/sutskever13)
+@inproceedings{sutskever2013importance,
+  author    = {Sutskever, Ilya and Martens, James and Dahl, George and Hinton, Geoffrey},
+  title     = {On the Importance of Initialization and Momentum in Deep Learning},
+  booktitle = {Proceedings of the 30th International Conference on Machine Learning},
+  pages     = {1139--1147},
+  year      = {2013}
+}
+
+% zbMATH Open, Zbl 0535.90071 (the paper has no DOI)
+@article{nesterov1983method,
+  author  = {Nesterov, Yu. E.},
+  title   = {A Method for Solving the Convex Programming Problem with Convergence Rate {$O(1/k^{2})$}},
+  journal = {Soviet Mathematics Doklady},
+  volume  = {27},
+  pages   = {372--376},
+  year    = {1983}
+}
+
+% Crossref 10.1007/s10208-013-9150-3 (Springer)
+@article{odonoghue2015adaptive,
+  author  = {O'Donoghue, Brendan and Cand{\`e}s, Emmanuel J.},
+  title   = {Adaptive Restart for Accelerated Gradient Schemes},
+  journal = {Foundations of Computational Mathematics},
+  volume  = {15},
+  number  = {3},
+  pages   = {715--732},
+  year    = {2015},
+  doi     = {10.1007/s10208-013-9150-3}
+}
+
+% Crossref 10.1093/imanum/8.1.141 (Oxford University Press)
+@article{barzilai1988two,
+  author  = {Barzilai, Jonathan and Borwein, Jonathan M.},
+  title   = {Two-Point Step Size Gradient Methods},
+  journal = {IMA Journal of Numerical Analysis},
+  volume  = {8},
+  number  = {1},
+  pages   = {141--148},
+  year    = {1988},
+  doi     = {10.1093/imanum/8.1.141}
+}
+
+% jmlr.org, paper page v12/duchi11a (JMLR registers no DOIs)
+@article{duchi2011adaptive,
+  author  = {Duchi, John and Hazan, Elad and Singer, Yoram},
+  title   = {Adaptive Subgradient Methods for Online Learning and Stochastic Optimization},
+  journal = {Journal of Machine Learning Research},
+  volume  = {12},
+  pages   = {2121--2159},
+  year    = {2011}
+}
+
+% course slides; the reference universally cited for RMSProp (no DOI)
+@misc{tieleman2012rmsprop,
+  author       = {Tieleman, Tijmen and Hinton, Geoffrey},
+  title        = {Lecture 6.5: {RMSProp} --- Divide the Gradient by a Running Average of Its Recent Magnitude},
+  howpublished = {Coursera: Neural Networks for Machine Learning},
+  year         = {2012}
+}
+
+% arXiv 1412.6980, whose record states "Published as a conference paper at ICLR 2015" (ICLR has no DOI)
+@inproceedings{kingma2015adam,
+  author       = {Kingma, Diederik P. and Ba, Jimmy},
+  title        = {Adam: A Method for Stochastic Optimization},
+  booktitle    = {3rd International Conference on Learning Representations ({ICLR})},
+  year         = {2015},
+  eprint       = {1412.6980},
+  archivePrefix = {arXiv}
+}
+
+% NeurIPS proceedings export (NIPS2017_81b3833e)
+@inproceedings{wilson2017marginal,
+  author    = {Wilson, Ashia and Roelofs, Rebecca and Stern, Mitchell and Srebro, Nati and Recht, Benjamin},
+  title     = {The Marginal Value of Adaptive Gradient Methods in Machine Learning},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  year      = {2017}
+}
+
+% ---------------------------------------------------------------------------------------------- decomposition, integer, online
+% Crossref 10.1561/2200000016 (now Publishers)
+@article{boyd2011distributed,
+  author  = {Boyd, Stephen and Parikh, Neal and Chu, Eric and Peleato, Borja and Eckstein, Jonathan},
+  title   = {Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers},
+  journal = {Foundations and Trends in Machine Learning},
+  volume  = {3},
+  number  = {1},
+  pages   = {1--122},
+  year    = {2011},
+  doi     = {10.1561/2200000016}
+}
+
+% Crossref 10.1561/2400000013 (now Publishers)
+@article{hazan2016introduction,
+  author  = {Hazan, Elad},
+  title   = {Introduction to Online Convex Optimization},
+  journal = {Foundations and Trends in Optimization},
+  volume  = {2},
+  number  = {3--4},
+  pages   = {157--325},
+  year    = {2016},
+  doi     = {10.1561/2400000013}
+}
+
+% IEEE Xplore export, 10.1109/INFCOM.2011.5934885
+@inproceedings{lin2011dynamic,
+  author    = {Lin, Minghong and Wierman, Adam and Andrew, Lachlan L. H. and Thereska, Eno},
+  title     = {Dynamic Right-Sizing for Power-Proportional Data Centers},
+  booktitle = {2011 Proceedings {IEEE} {INFOCOM}},
+  pages     = {1098--1106},
+  year      = {2011},
+  doi       = {10.1109/INFCOM.2011.5934885}
+}

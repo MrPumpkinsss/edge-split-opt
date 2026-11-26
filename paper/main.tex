@@ -1,0 +1,72 @@
+\documentclass{article}
+
+% Numeric citations numbered in order of first appearance (unsrtnat below); natbib is loaded by the NeurIPS style.
+% "sort" keeps the numbers inside one bracket ascending.
+\PassOptionsToPackage{numbers,sort}{natbib}
+% hyperref is loaded by the style as well; page-based anchor names avoid duplicates for tagged equations
+\PassOptionsToPackage{hypertexnames=false}{hyperref}
+% NeurIPS 2025 style, "preprint" variant: the single-column layout of this style (5.5 in text
+% width), without line numbers.  The notice on page 1 is replaced by the course line.
+\usepackage[preprint]{neurips_2025}
+\makeatletter
+\renewcommand{\@noticestring}{COMP 6704 Individual Assignment (course report), PolyU Fall 2026.}
+\makeatother
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\hypersetup{hidelinks}      % without the coloured link boxes of plain hyperref
+\usepackage{url}            % simple URL typesetting
+\urlstyle{same}             % URLs in the text font (monospace URLs break with wide gaps)
+\Urlmuskip=0mu plus 2mu\relax  % a URL stretches between its characters instead of the words around it
+\def\UrlBigBreaks{\do\-}    % a URL may break at a hyphen instead of after ":" (the package default)
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\opt}{^\star}
+
+\title{Joint Split-Point and Bandwidth Optimization\\for Pipelined Edge--Cloud LLM Inference}
+
+% The footnote carries the student ID and the address of the repository that holds the code.
+\author{%
+  MA Jiawei\thanks{Student ID: 26035043R. The code is at \url{https://github.com/MrPumpkinsss/edge-split-opt}.}\\
+  Department of Computing\\
+  The Hong Kong Polytechnic University\\
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_related}
+\input{sections/03_model}
+\input{sections/04_analysis}
+\input{sections/05_algorithms}
+\input{sections/06_experiments}
+\input{sections/07_conclusion}
+
+% References in \small (9 pt in this style), as in most NeurIPS papers.  The style is the natbib `unsrtnat'
+% (entries numbered in order of first citation) with first names abbreviated as in `abbrvnat' and without
+% printed DOIs (they stay in refs.bib); see the header of unsrtnat-abbrv.bst.
+{\small
+\bibliographystyle{unsrtnat-abbrv}
+\bibliography{refs}
+}
+
+\end{document}

@@ -1,0 +1,78 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Setup}
+\label{sec:setup}
+\paragraph{Hardware and model.}
+The device is an AMD Ryzen~7 9800X3D CPU restricted to 4 threads. The cloud is an NVIDIA RTX~5070~Ti GPU (16\,GB). The model is Qwen2.5-1.5B-Instruct~\citep{qwen2024qwen25} in bf16 precision (16-bit floating point), with $L=28$ layers and hidden size $d=1536$. We time every layer on both machines for chunks of 256, 512 and 1024 tokens (median of 5 runs). A prototype then runs the real pipeline, with the device and cloud stages in separate threads. The upload itself is not performed, but replaced by a wait of $D/b$ seconds. A cloud shared by several requests is simulated by stretching its computing time by that factor. A split forward pass gives the same output as the unsplit model.
+
+\paragraph{Workloads and links.}
+Prompt lengths come from two public traces of real LLM requests collected by Microsoft Azure~\citep{azure2023traces}. The conversation trace has 19{,}366 requests, with 1{,}020 tokens at the median and 4{,}142 at the 99th percentile. The code trace has 8{,}819 requests, with 1{,}469 and 7{,}436. The number of chunks $n_i$ is the prompt length divided by the chunk size. Upload capacities come from the file-download sessions of a public 5G measurement campaign~\citep{raca2020beyond,ucc2020dataset}. Its 21 sessions last 721 to 5{,}483 active seconds and are rescaled to a target mean capacity. The capacity fluctuates strongly and changes slowly. The correlation between the logarithms of consecutive seconds is 0.31 to 0.69.
+
+\paragraph{Software and verification.}
+Four test suites check the Python code against an independent reference. Derivatives agree with finite differences to $5\times10^{-10}$, and the barrier solver with SciPy's solver to $2\times10^{-7}$.
+
+\subsection{The latency model against the prototype}
+\label{sec:validation}
+Fig.~\ref{fig:measurement}a shows the measured time per layer. The device needs 22.3, 45.8 and 94.3\,ms per layer for chunks of 256, 512 and 1024 tokens. The cloud needs 1.48, 1.68 and 3.60\,ms. The device is thus 15 to 27 times slower per layer. Fig.~\ref{fig:measurement}b shows one run of the pipeline for six chunks with a cloud shared by nine requests. The device works on the next chunk while earlier chunks are uploaded and processed, and the request takes 3.15\,s in total. Fig.~\ref{fig:measurement}c compares the latency predicted by the model~\eqref{eq:latency} with the measured latency for all 34 runs of the prototype. The median error is $+0.4\%$. The largest is $6.9\%$, for the whole model on the device. Pipelining itself reduces the latency by up to a factor of 1.64 (3.91\,s without and 2.38\,s with pipelining).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_measurement.pdf}
+\caption{Latency model and its validation. (a) Time per layer on the device (CPU, 4 threads) and on the cloud (GPU) for chunks of 256, 512 and 1024 tokens. (b) One pipelined request with the first 19 layers on the device and a cloud shared by 9 requests (20\,Mbit/s upload). Numbers mark the chunks. (c) Latency predicted by the model \emph{vs.} measured latency for the 34 runs of the prototype. Blue is for a dedicated cloud and red for a cloud shared by 9 requests.}
+\label{fig:measurement}
+\end{figure}
+
+\subsection{When does a split help? One device}
+\label{sec:structure}
+Fig.~\ref{fig:structure}a shows the latency of a six-chunk request against the split point at 20\,Mbit/s. Lines are the model and markers measurements. With a dedicated cloud, the latency grows with $s$, so offloading everything is best (2.14\,s). The measurements follow the model within 3\% (6\% for the whole model on the device). Now let the cloud be shared by nine requests. The latency then first falls and then rises, with a minimum at $s=19$. The measured 3.17\,s are 25\% less than offloading everything (4.22\,s) and 13\% less than running the whole model on the device (3.63\,s). This is what Corollary~\ref{cor:threshold} predicts. The device needs 22\,ms per layer. A dedicated cloud needs only 9\,ms for the six chunks of a layer ($6\times1.5$\,ms), a shared one 81\,ms ($6\times13$\,ms).
+
+Fig.~\ref{fig:structure}b,c vary the number of chunks $n$ and artificially slow the device down by a factor $f$, for a cloud shared by 16 requests. Proposition~\ref{prop:split} predicts the result. Offloading everything is best below the dashed line, an interior split is best close to it, and the whole model on the device is best above it for short prompts. The dashed line is the threshold $e=nc$, computed from the formula and not fitted. The latency saved against the better simple choice (offload everything, run everything on the device) is up to 33\%. The saving is largest for long prompts and for a device that is neither much faster nor much slower than the cloud.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_structure.pdf}
+\caption{Choice of the split point for one device. (a) Latency of a six-chunk request \emph{vs.} the split point at 20\,Mbit/s. (b) Best split point and (c) latency saved against the better simple choice (offload everything, whole model on the device). The cloud is shared by 16 requests, and the dashed line is the threshold $e=nc$.}
+\label{fig:structure}
+\end{figure}
+
+\subsection{Algorithms for the convex subproblem}
+\label{sec:conv}
+We compare the algorithms on ($P_s$) for 8 devices with 1 to 9 chunks and random split points. The upload capacity is 20\,Mbit/s, and the cloud limit is 80\% of the load of the solution without the limit, so that both constraints are active. The interior-point method needs 44 Newton iterations. It certifies that its result is within $7\times10^{-10}$ of the optimum, and the dual value agrees to $2\times10^{-7}$. The first-order methods run 4000 iterations on the smoothed problem $\Phi_t$, at \emph{moderate} and \emph{strong} smoothing. The optimum of $\Phi_t$ is then guaranteed to be within $10^{-2}$ and $10^{-4}$ of $F^\star$. All first-order methods start from the same feasible point and use the best step size of a grid (Fig.~\ref{fig:algorithms}, Table~\ref{tab:algorithms}).
+
+Newton's method needs seven iterations until $F$ is within 1\% of the optimum. The first-order methods are much slower. At moderate smoothing, only the adaptive methods, Barzilai--Borwein steps and SGD-momentum get within 1\%, after 370 to 2500 iterations. At strong smoothing, only Adam does (2150 iterations). The choice of variables matters as much as the method. In upload times, gradient descent reaches 2\%. In bandwidth shares, it stays at 43\%, because the gradient components then differ by several orders of magnitude. Adaptive methods scale every component separately and do not suffer from this. They are also insensitive to the step size. RMSProp stays within 0.2\% over a 30-fold range, and Adam and Adagrad within 1\% over a 10-fold range. SGD-momentum is more sensitive. A ten times larger step size worsens its result from 0.8\% to 58\% (Fig.~\ref{fig:algorithms}c). Noise reverses the ranking of the methods (Fig.~\ref{fig:algorithms}d). With 30\% random noise on every layer time at every gradient evaluation, the momentum methods end 5\% above the optimum. Adam and RMSProp then end 18\% above it. ADMM converges as slowly as the first-order methods (about 920 iterations to 1\%). Dual ascent is fast without the cloud limit (six iterations, Fig.~\ref{fig:algorithms}e). With the limit, however, it does not reach a feasible point within 1\% of the optimum in 400 iterations, for any step size tried.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_algorithms.pdf}
+\caption{Algorithms for the convex subproblem (8 devices). The vertical axis is the distance $|F-F^\star|/F^\star$ to the optimum. (a) Fixed split points, moderate smoothing (dashed line at 1\%). (b) Strong smoothing. (c) Distance after 4000 iterations \emph{vs.} step size, one row per method (two for plain GD). Frames mark the best step size. (d) The same with 30\% noise on the layer times (median and quartiles over three seeds). (e) Split points relaxed to continuous values, no cloud limit.}
+\label{fig:algorithms}
+\end{figure}
+
+\input{tables/tab_algorithms}
+
+\subsection{Integer split points}
+\label{sec:integer-exp}
+We evaluate the outer layer on 16 instances built from the measured layer times. They have random prompt lengths (1 to 28 chunks), upload capacities (6--59\,Mbit/s), cloud sharing and cloud limits. The exact search finds the optimum of every instance in at most 4\,s and proves that it is optimal. In 12 of the 16 instances it solves a single convex subproblem. For $N=2$ devices, it visits at most 102 of the 841 possible split vectors, and for $N=3$ at most 8 of 24{,}389. The lower bound thus discards more than 99.9\% of the candidates. The local search finds the optimum in 15 of the 16 instances with 3 to 17 subproblem solves and is 0.9\% off in one. The alternating scheme is far worse. It finds the optimum in only 9 instances and is up to 56\% off, because all devices change their split point at once and the changes overshoot. The bound itself is not exact. It lies up to 3.6\% below the optimum for $N=2$ and up to 0.3\% for $N=3$. On larger instances with $N=8$ to 64 devices, it certifies that the local search is within $2\times10^{-8}$ of the optimum after 5 to 14 solves (0.3--0.9\,s). The continuous relaxation used for rounding is not a valid lower bound, however, since with a cloud limit it is not convex (Proposition~\ref{prop:convex}).
+
+\subsection{What the optimiser decides on real workloads}
+\label{sec:decisions}
+Fig.~\ref{fig:decisions} compares the joint optimum with three fixed rules for 12 devices whose prompt lengths are drawn from the traces. The rules are to offload everything, to keep half the layers on the device, and to run the whole model on the device. A fourth rule, one common split point for all devices, is included in the ``best fixed rule''. With a slow upload link (5\,Mbit/s for all devices), no device uses the cloud in any of the nine settings (three workloads and three degrees of cloud sharing). Offloading everything is then more than 20 times slower. At 20\,Mbit/s, the joint optimum is 2--9\% faster than the best fixed rule. At 80\,Mbit/s, it is 6--32\% faster. What matters is \emph{which} devices use the cloud. The devices with the longest prompts (4 to 11 chunks) offload everything when the cloud is dedicated and keep 6 to 22 layers on the device when it is shared. All other devices run the whole model (Fig.~\ref{fig:decisions}b). Equal upload shares cost at most 1\% more than the optimal shares. The square-root rule of Proposition~\ref{prop:alloc} therefore mainly serves as a check. Executing the same decision without pipelining costs up to 34\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_decisions.pdf}
+\caption{Joint optimisation \emph{vs.} fixed rules on real prompt lengths. (a) Latency of three fixed rules, and of the joint decision without pipelining, relative to the joint optimum (12 devices, 80\,Mbit/s upload). Bars are cut at 100\%. In each group the cloud is dedicated, shared by 4 or by 16 requests. (b) One case (conversation trace, 512-token chunks, cloud shared by 4). Devices are sorted by prompt length. Bars are the layers computed on the device and dots the share of the upload link.}
+\label{fig:decisions}
+\end{figure}
+
+\subsection{Online split selection under a changing upload capacity}
+\label{sec:online-exp}
+We simulate 600 seconds of three of the 5G sessions, the ones with the lowest, the median and the highest autocorrelation. They are rescaled to a mean capacity of 20\,Mbit/s, and the prompt lengths are new in every second. Fig.~\ref{fig:online} compares four kinds of simple online rules with the best possible sequence of split points. The latter is computed by dynamic programming with full knowledge of the trace. The cost of a rule is its latency plus $\kappa$ seconds for every layer it moves. The rule that re-optimises every second follows every dip of the capacity and moves thousands of layers. It is competitive only when moving is almost free ($\kappa=0.02$\,s per layer). At $\kappa=0.5$ it costs 90--180\% more than the best possible. The rule that never changes behaves the other way round. It costs 14--39\% more for small $\kappa$. Once $\kappa=0.5$, it is within 3\%, because even the best possible sequence barely moves. A rule with hysteresis is the best compromise. It changes the split only if the gain is more than $\theta$ times the cost of moving. With $\theta=0.5$, it is within 2\% of the best possible for $\kappa=0.02$ and within 7\% for $\kappa=0.1$. This holds for one device as well as for two. The figure also shows a look-ahead rule that plans 8 seconds ahead. A larger threshold ($\theta=2$) reacts too little for small $\kappa$, so no single rule is best for all $\kappa$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_online.pdf}
+\caption{Online split selection on a 5G trace ($\kappa=0.1$\,s per layer). (a) The first 150 seconds, with the upload capacity on top and the split point chosen by each rule below. Dark is for the whole model on the device and light for everything offloaded. (b) Cost above the best possible and (c) layers moved, for one device and averaged over three sessions (logarithmic scales).}
+\label{fig:online}
+\end{figure}
